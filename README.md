@@ -49,6 +49,18 @@ The debug panel shows the SmartCode URL and whether it is `loaded`, `failed` or 
 | `spa.html`     | Client-side router in **History API** mode (`?route=products`) or **Hash** mode (`#/products`). Routes: home, products, product/:id, cart, checkout, thank-you (via `replaceState`), other-sites. Buttons for back, forward, replaceState and 3 quick route changes. The "Other sites" route links to the other sites' SPA routes and can embed another site's SPA and change its route with `postMessage`. |
 | `iframe.html`  | Ready-made iframe setups, a builder for 1–4 nesting levels, and controls to change the route of an SPA inside the frames |
 
+### Behaviour analytics pages (site A only)
+
+| Page                  | What's on it |
+|-----------------------|--------------|
+| `recording.html`      | Elements a session recording should capture: text and typography (pseudo-elements, RTL, MathML), images (data URI, `<picture>`, CSS backgrounds, lazy, broken, `<object>`/`<embed>`), `<video>` and `<audio>`, SVG (static, SMIL, JS-driven, `<use>`, `<foreignObject>`), canvas (static, animated, drawing pad, game, OffscreenCanvas) and WebGL, shadow DOM (open, closed, nested, slots, `adoptedStyleSheets`), CSS (animations, transitions, 3D, `insertRule`, variables, sticky/fixed), widgets (tabs, carousel, `<dialog>`, popover, context menu, tooltips, cookie banner, fullscreen), every input type and a contenteditable editor, DOM changes (clock, add/remove, show/hide, delayed content, `<template>`, 500-row table), scrolling (containers, infinite, nested, horizontal), mouse and keyboard (trail, click types, HTML5 and pointer drag-and-drop, clipboard, wheel), frustration signals (dead click, rage click, slow action, JS errors, failed fetch, moving target, layout shift) and iframes (srcdoc, same-origin, cross-site, sandboxed) |
+| `forms.html`          | 16 forms: standard native submit (full page load), AJAX with custom validation and a failing first request, SPA multi-step wizard (hash per step), link to the multi-page form, custom form with no `<form>` element (div dropdown, ARIA checkboxes, chips, contenteditable), login, checkout/payment (card formatting, coupon, conditional fields), dynamic and conditional fields, every input type, `<dialog>` and exit-intent popup forms, a form injected after load, a form in shadow DOM, forms in same-origin and cross-site iframes, search and newsletter, fields linked with `form=`, and a survey (NPS, matrix) |
+| `form-multipage.html` | Three-step form where each step is a separate page load (native GET submit); answers are kept in sessionStorage and summarised at the end |
+
+The code is deployed to all three sites, but these pages are only linked from site A (the `only: 'a'`
+entries in `PAGES` in `config.js`, and `data-only-site="a"` on the home-page links). Opened on site B or C, a
+page with `<body data-only-site="a">` shows a link to the same page on site A instead of its content.
+
 Every page also has a header with links to the same page on the other two sites, plus a **debug panel**
 in the bottom-right corner. The panel shows the site, origin, params, iframe depth, opener, referrer,
 SmartCode URL and status, cookies, and an event log. In the top window, the
@@ -92,12 +104,18 @@ deployment for real third-party tests.
 
 ```
 index.html, about.html, contact.html, spa.html, iframe.html
+recording.html, forms.html, form-multipage.html   (site A only)
 assets/params.js     reads the URL params, provides withParams()
 assets/smartcode.js  <- the SmartCode goes here
 assets/config.js     <- the site URLs go here
 assets/common.js     header, footer, link params, cross-site table, debug panel
 assets/spa.js        SPA router
 assets/iframe.js     iframe setups, builder, nesting
+assets/recording.js  session recording test page
+assets/forms.js      form analytics test page
+assets/multipage.js  multi-page form
+assets/ba.css        styles for the behaviour analytics pages
+assets/sample.svg    image used by <img>, <object>, <embed>
 assets/style.css
 .nojekyll            stops GitHub Pages from running Jekyll
 serve-local.sh

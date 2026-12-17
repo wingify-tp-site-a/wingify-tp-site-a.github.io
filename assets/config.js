@@ -41,7 +41,10 @@ window.PAGES = [
   { file: 'about.html',   label: 'About' },
   { file: 'contact.html', label: 'Contact' },
   { file: 'spa.html',     label: 'SPA' },
-  { file: 'iframe.html',  label: 'Iframes' }
+  { file: 'iframe.html',  label: 'Iframes' },
+  // only: the page is linked (and works) on that site alone
+  { file: 'recording.html', label: 'Recording', only: 'a' },
+  { file: 'forms.html',     label: 'Forms',     only: 'a' }
 ];
 
 (function () {

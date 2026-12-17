@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Read accountId / env from the URL (must come before the SmartCode) -->
+<script src="assets/params.js"></script>
+<!-- ============ Start Wingify SmartCode: writes the edge.wingify.net tag for accountId + env (assets/smartcode.js) ============ -->
+<script id="smartcode-loader" type="text/javascript" src="assets/smartcode.js"></script>
+<!-- ============ End Wingify SmartCode ============ -->
+<script src="assets/config.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/ba.css">
+<script src="assets/common.js" defer></script>
+<script src="assets/forms.js" defer></script>
+<title>Form analytics</title>
+</head>
+<body data-only-site="a">
+<header id="site-header"></header>
+
+<main>
+  <h1>Form analytics test page</h1>
+  <p class="muted">Many kinds of form for testing form analytics: field interactions, time spent, drop-off,
+    errors, re-fills and submissions. No data leaves the browser. Every form writes to the debug panel's event log.</p>
+
+  <div id="native-submitted" class="form-result"></div>
+
+  <nav class="ba-toc" aria-label="Forms">
+    <a href="#f-standard">1. Standard (native submit)</a>
+    <a href="#f-ajax">2. AJAX + validation</a>
+    <a href="#f-spa">3. SPA multi-step</a>
+    <a href="#f-multipage">4. Multi-page</a>
+    <a href="#f-custom">5. Custom (no &lt;form&gt;)</a>
+    <a href="#f-login">6. Login</a>
+    <a href="#f-payment">7. Checkout / payment</a>
+    <a href="#f-dynamic">8. Dynamic &amp; conditional fields</a>
+    <a href="#f-all">9. Every input type</a>
+    <a href="#f-modal">10. Modal / popup</a>
+    <a href="#f-injected">11. Injected later</a>
+    <a href="#f-shadow">12. Shadow DOM</a>
+    <a href="#f-iframe">13. In iframes</a>
+    <a href="#f-search">14. Search &amp; newsletter</a>
+    <a href="#f-outside">15. Fields outside the form</a>
+    <a href="#f-survey">16. Survey (radios, ratings)</a>
+  </nav>
+
+  <!-- 1 -->
+  <section class="form-card" id="f-standard">
+    <h2>1. Standard form, native submit (full page reload)</h2>
+    <p class="muted">A plain HTML form with no JavaScript handling. It submits with GET back to this page, which then shows what was sent.
+      HTML5 validation (<code>required</code>, <code>pattern</code>, <code>minlength</code>) runs before submit.</p>
+    <form id="form-standard" name="standard" action="forms.html" method="get">
+      <input type="hidden" name="submitted" value="standard">
+      <div class="two-col">
+        <label class="field">First name <input type="text" name="first_name" autocomplete="given-name" required></label>
+        <label class="field">Last name <input type="text" name="last_name" autocomplete="family-name" required></label>
+      </div>
+      <label class="field">Email <input type="email" name="email" autocomplete="email" required></label>
+      <label class="field">Phone (10 digits) <input type="tel" name="phone" pattern="[0-9]{10}" placeholder="9876543210"></label>
+      <label class="field">Company <input type="text" name="company" minlength="2"></label>
+      <label class="field">Country
+        <select name="country" required><option value="">Choose…</option><option>India</option><option>United States</option><option>United Kingdom</option><option>Germany</option></select>
+      </label>
+      <label class="field">Message <textarea name="message" rows="3"></textarea></label>
+      <label class="c-check"><input type="checkbox" name="terms" required> I accept the terms</label>
+      <div class="row"><button type="submit" class="primary">Submit (native)</button><button type="reset">Reset</button></div>
+    </form>
+  </section>
+
+  <!-- 2 -->
+  <section class="form-card" id="f-ajax">
+    <h2>2. AJAX form with custom validation</h2>
+    <p class="muted"><code>novalidate</code>, JavaScript validation on blur and submit, inline error messages, then a fake request (1.5 s) that fails the first time.</p>
+    <form id="form-ajax" name="ajax-signup" novalidate>
+      <label class="field">Username <input type="text" name="username" data-rule="min:4" autocomplete="username"><span class="err"></span></label>
+      <label class="field">Email <input type="email" name="email" data-rule="email"><span class="err"></span></label>
+      <label class="field">Password <input type="password" name="password" data-rule="password" autocomplete="new-password"><span class="err"></span></label>
+      <label class="field">Confirm password <input type="password" name="password2" data-rule="match:password" autocomplete="new-password"><span class="err"></span></label>
+      <label class="field">Age <input type="number" name="age" data-rule="range:18-99"><span class="err"></span></label>
+      <div class="row"><button type="submit" class="primary">Create account</button></div>
+    </form>
+    <div class="form-result" id="form-ajax-result"></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="form-card" id="f-spa">
+    <h2>3. SPA multi-step form (wizard)</h2>
+    <p class="muted">One &lt;form&gt;, four steps shown and hidden with JavaScript. Each step changes the URL hash (<code>#step-2</code>), so Back in the browser goes to the previous step. Final submit is AJAX.</p>
+    <form id="form-spa" name="spa-wizard" novalidate>
+      <div class="steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="wizard-step" data-step="1">
+        <div class="step-title">Step 1 of 4: Your details</div>
+        <label class="field">Full name <input type="text" name="name" required autocomplete="name"></label>
+        <label class="field">Email <input type="email" name="email" required autocomplete="email"></label>
+      </div>
+      <div class="wizard-step" data-step="2" hidden>
+        <div class="step-title">Step 2 of 4: Address</div>
+        <label class="field">Street <input type="text" name="street" required autocomplete="street-address"></label>
+        <div class="two-col">
+          <label class="field">City <input type="text" name="city" required autocomplete="address-level2"></label>
+          <label class="field">PIN / ZIP <input type="text" name="zip" required pattern="[0-9A-Za-z -]{4,10}" autocomplete="postal-code"></label>
+        </div>
+      </div>
+      <div class="wizard-step" data-step="3" hidden>
+        <div class="step-title">Step 3 of 4: Preferences</div>
+        <fieldset><legend>Plan</legend>
+          <label><input type="radio" name="plan" value="basic" required> Basic</label>
+          <label><input type="radio" name="plan" value="pro"> Pro</label>
+          <label><input type="radio" name="plan" value="team"> Team</label>
+        </fieldset>
+        <fieldset><legend>Interests</legend>
+          <label><input type="checkbox" name="interest" value="news"> News</label>
+          <label><input type="checkbox" name="interest" value="offers"> Offers</label>
+          <label><input type="checkbox" name="interest" value="events"> Events</label>
+        </fieldset>
+      </div>
+      <div class="wizard-step" data-step="4" hidden>
+        <div class="step-title">Step 4 of 4: Review</div>
+        <pre class="ba-out" id="spa-review"></pre>
+        <label class="c-check"><input type="checkbox" name="confirm" required> Everything is correct</label>
+      </div>
+      <div class="row">
+        <button type="button" data-wiz="back">Back</button>
+        <button type="button" class="primary" data-wiz="next">Next</button>
+        <button type="submit" class="primary" data-wiz="submit" hidden>Submit</button>
+      </div>
+    </form>
+    <div class="form-result" id="form-spa-result"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="form-card" id="f-multipage">
+    <h2>4. Multi-page form</h2>
+    <p class="muted">Three separate page loads (<code>form-multipage.html?step=1</code> → 2 → 3 → done). Each step is a native GET submit to the next page; answers are kept in sessionStorage.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="form-multipage.html?step=1">Start the multi-page form</a>
+      <a class="btn" href="form-multipage.html?step=1" target="_blank">Start in a new tab</a>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="form-card" id="f-custom">
+    <h2>5. Custom form (no &lt;form&gt; element)</h2>
+    <p class="muted">Built from divs: a custom dropdown (listbox), custom checkboxes (<code>role="checkbox"</code>), toggle chips,
+      a contenteditable "input", a star rating, and a div acting as the submit button. Many trackers miss these.</p>
+    <div class="custom-form" id="custom-form" data-form-name="custom-feedback">
+      <div class="field"><span>Name (input, but no form)</span><input type="text" id="cf-name" placeholder="Your name"></div>
+      <div class="field"><span id="cf-topic-label">Topic (custom dropdown)</span>
+        <div class="c-select" id="cf-topic">
+          <button type="button" class="c-select-btn" aria-haspopup="listbox" aria-labelledby="cf-topic-label">Choose a topic ▾</button>
+          <ul class="c-select-list" role="listbox" tabindex="-1">
+            <li role="option" data-value="bug">Bug report</li><li role="option" data-value="feature">Feature request</li><li role="option" data-value="praise">Praise</li><li role="option" data-value="other">Other</li>
+          </ul>
+        </div>
+      </div>
+      <div class="field"><span>Message (contenteditable div)</span>
+        <div class="c-input" id="cf-message" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write your message…"></div>
+      </div>
+      <div class="field"><span>Platforms (toggle chips)</span>
+        <div class="chips" id="cf-chips"><button type="button" aria-pressed="false">Web</button><button type="button" aria-pressed="false">iOS</button><button type="button" aria-pressed="false">Android</button><button type="button" aria-pressed="false">Desktop</button></div>
+      </div>
+      <div class="field"><span>Rating</span><div class="stars" id="cf-stars"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div></div>
+      <div class="c-check" role="checkbox" aria-checked="false" tabindex="0" id="cf-contact"><span class="box">✓</span> You may contact me</div>
+      <div class="c-check" role="checkbox" aria-checked="false" tabindex="0" id="cf-anon"><span class="box">✓</span> Send anonymously</div>
+      <div class="row"><div role="button" tabindex="0" class="btn btn-primary" id="cf-submit">Send feedback</div><div role="button" tabindex="0" class="btn" id="cf-clear">Clear</div></div>
+    </div>
+    <div class="form-result" id="custom-result"></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="form-card" id="f-login">
+    <h2>6. Login form</h2>
+    <p class="muted">Any username works with password <code>test1234</code>; anything else shows an error. Password fields should be masked.</p>
+    <form id="form-login" name="login" autocomplete="on">
+      <label class="field">Username or email <input type="text" name="username" autocomplete="username" required></label>
+      <label class="field">Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <div class="row" style="justify-content:space-between">
+        <label class="c-check"><input type="checkbox" name="remember"> Remember me</label>
+        <a href="#f-login" id="forgot-link">Forgot password?</a>
+      </div>
+      <div class="err" id="login-err"></div>
+      <div class="row"><button type="submit" class="primary">Log in</button><button type="button" id="login-show">Show password</button></div>
+    </form>
+    <div class="form-result" id="login-result"></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="form-card" id="f-payment">
+    <h2>7. Checkout / payment form</h2>
+    <p class="muted">Sensitive fields (card number, CVV) should never be recorded. Card number is auto-formatted as you type.</p>
+    <form id="form-payment" name="checkout" novalidate>
+      <fieldset><legend>Shipping</legend>
+        <div style="display:grid;gap:10px">
+          <label class="field">Full name <input type="text" name="ship_name" autocomplete="shipping name" required></label>
+          <label class="field">Address <input type="text" name="ship_address" autocomplete="shipping street-address" required></label>
+          <div class="two-col">
+            <label class="field">City <input type="text" name="ship_city" autocomplete="shipping address-level2" required></label>
+            <label class="field">State <select name="ship_state" required><option value="">Choose…</option><option>Karnataka</option><option>Maharashtra</option><option>Delhi</option><option>California</option></select></label>
+          </div>
+        </div>
+      </fieldset>
+      <label class="c-check"><input type="checkbox" name="billing_same" id="billing-same" checked> Billing address same as shipping</label>
+      <fieldset id="billing-fields" hidden><legend>Billing</legend>
+        <label class="field">Billing address <input type="text" name="bill_address" autocomplete="billing street-address"></label>
+      </fieldset>
+      <fieldset><legend>Payment</legend>
+        <div style="display:grid;gap:10px">
+          <label><input type="radio" name="pay_method" value="card" checked> Card</label>
+          <label><input type="radio" name="pay_method" value="upi"> UPI</label>
+          <label><input type="radio" name="pay_method" value="cod"> Cash on delivery</label>
+          <div id="pay-card" style="display:grid;gap:10px">
+            <label class="field">Card number <input type="text" name="cc_number" id="cc-number" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="4111 1111 1111 1111" required></label>
+            <div class="two-col">
+              <label class="field">Expiry (MM/YY) <input type="text" name="cc_exp" id="cc-exp" autocomplete="cc-exp" placeholder="12/29" maxlength="5" required></label>
+              <label class="field">CVV <input type="password" name="cc_cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required></label>
+            </div>
+          </div>
+          <label class="field" id="pay-upi" hidden>UPI ID <input type="text" name="upi_id" placeholder="name@bank"></label>
+        </div>
+      </fieldset>
+      <label class="field">Coupon code <span class="row"><input type="text" name="coupon" id="coupon"><button type="button" id="coupon-apply">Apply</button></span><span class="err" id="coupon-msg"></span></label>
+      <div class="err" id="payment-err"></div>
+      <div class="row"><button type="submit" class="primary">Pay $99</button></div>
+    </form>
+    <div class="form-result" id="payment-result"></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="form-card" id="f-dynamic">
+    <h2>8. Dynamic and conditional fields</h2>
+    <p class="muted">Fields appear and disappear based on answers, and rows can be added or removed.</p>
+    <form id="form-dynamic" name="dynamic">
+      <label class="field">Are you applying as
+        <select name="applicant_type" id="dyn-type"><option value="">Choose…</option><option value="person">An individual</option><option value="company">A company</option></select>
+      </label>
+      <label class="field" data-show-for="company" hidden>Company name <input type="text" name="company_name"></label>
+      <label class="field" data-show-for="company" hidden>GST / VAT number <input type="text" name="tax_id"></label>
+      <label class="field" data-show-for="person" hidden>Date of birth <input type="date" name="dob"></label>
+      <div class="field"><span>Team members</span>
+        <div id="dyn-rows" style="display:grid;gap:6px"></div>
+        <div><button type="button" id="dyn-add">+ Add member</button></div>
+      </div>
+      <label class="c-check"><input type="checkbox" id="dyn-other"> I have something else to add</label>
+      <label class="field" id="dyn-other-field" hidden>Anything else? <textarea name="other" rows="2"></textarea></label>
+      <div class="row"><button type="submit" class="primary">Submit</button></div>
+    </form>
+    <div class="form-result" id="dynamic-result"></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="form-card" id="f-all">
+    <h2>9. Every input type</h2>
+    <form id="form-all" name="all-inputs" class="inputs-grid" style="max-width:none">
+      <label>text <input type="text" name="t_text"></label>
+      <label>email <input type="email" name="t_email"></label>
+      <label>password <input type="password" name="t_password"></label>
+      <label>tel <input type="tel" name="t_tel"></label>
+      <label>url <input type="url" name="t_url"></label>
+      <label>search <input type="search" name="t_search"></label>
+      <label>number <input type="number" name="t_number"></label>
+      <label>range <input type="range" name="t_range"></label>
+      <label>color <input type="color" name="t_color"></label>
+      <label>date <input type="date" name="t_date"></label>
+      <label>time <input type="time" name="t_time"></label>
+      <label>datetime-local <input type="datetime-local" name="t_dtl"></label>
+      <label>month <input type="month" name="t_month"></label>
+      <label>week <input type="week" name="t_week"></label>
+      <label>file <input type="file" name="t_file" multiple></label>
+      <label>file (images) <input type="file" name="t_image" accept="image/*"></label>
+      <label>select <select name="t_select"><option></option><option>A</option><option>B</option></select></label>
+      <label>select multiple <select name="t_multi" multiple size="3"><option>A</option><option>B</option><option>C</option></select></label>
+      <label>datalist <input name="t_datalist" list="dl-cities"><datalist id="dl-cities"><option value="Delhi"><option value="Mumbai"><option value="Bengaluru"></datalist></label>
+      <label>textarea <textarea name="t_textarea"></textarea></label>
+      <div class="field"><span>checkbox</span><span><label style="display:inline"><input type="checkbox" name="t_cb" value="1"> one</label> <label style="display:inline"><input type="checkbox" name="t_cb" value="2"> two</label></span></div>
+      <div class="field"><span>radio</span><span><label style="display:inline"><input type="radio" name="t_radio" value="a"> a</label> <label style="display:inline"><input type="radio" name="t_radio" value="b"> b</label></span></div>
+      <label>hidden + readonly <input type="hidden" name="t_hidden" value="hidden-value"><input type="text" name="t_readonly" value="read only" readonly></label>
+      <label>disabled <input type="text" name="t_disabled" value="disabled" disabled></label>
+      <div class="field"><span>image / button / submit / reset</span>
+        <span class="row">
+          <input type="button" value="input button" onclick="toast('input type=button')">
+          <input type="image" name="t_imagebtn" alt="Image submit" width="30" height="30" src="assets/sample.svg">
+          <input type="submit" value="input submit">
+          <input type="reset" value="input reset">
+        </span>
+      </div>
+    </form>
+    <div class="form-result" id="all-result"></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="form-card" id="f-modal">
+    <h2>10. Form in a modal / popup</h2>
+    <p class="muted">A &lt;dialog&gt; form, and an exit-intent style popup that also opens when the mouse leaves the top of the window (once).</p>
+    <div class="row"><button type="button" id="modal-open" class="primary">Open modal form</button><button type="button" id="popup-open">Open popup form</button></div>
+    <dialog id="modal-form-dialog">
+      <form id="form-modal" name="modal-contact" method="dialog">
+        <h3 style="margin-top:0">Request a callback</h3>
+        <label class="field">Name <input type="text" name="name" required></label>
+        <label class="field">Phone <input type="tel" name="phone" required></label>
+        <label class="field">Best time <select name="time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+        <div class="row"><button type="submit" class="primary" value="send">Request</button><button type="button" id="modal-cancel">Cancel</button></div>
+      </form>
+    </dialog>
+    <div class="form-result" id="modal-result"></div>
+  </section>
+
+  <!-- 11 -->
+  <section class="form-card" id="f-injected">
+    <h2>11. Form injected after page load</h2>
+    <p class="muted">This form does not exist in the HTML. It is created with JavaScript 4 seconds after the page loads, or when you click the button (a new copy each time).</p>
+    <button type="button" id="inject-btn">Inject another form</button>
+    <div id="injected-host"></div>
+  </section>
+
+  <!-- 12 -->
+  <section class="form-card" id="f-shadow">
+    <h2>12. Form inside Shadow DOM</h2>
+    <p class="muted">A web component <code>&lt;ba-shadow-form&gt;</code> whose form lives in an open shadow root.</p>
+    <ba-shadow-form></ba-shadow-form>
+    <div class="form-result" id="shadow-result"></div>
+  </section>
+
+  <!-- 13 -->
+  <section class="form-card" id="f-iframe">
+    <h2>13. Forms inside iframes</h2>
+    <div class="ba-grid">
+      <div><span class="ba-label">Same origin (srcdoc)</span><iframe id="form-if-same" title="same-origin form" style="width:100%;height:250px;border:1px solid var(--line);border-radius:8px"></iframe></div>
+      <div><span class="ba-label">Same origin (contact.html)</span><iframe id="form-if-contact" title="contact form" style="width:100%;height:250px;border:1px solid var(--line);border-radius:8px"></iframe></div>
+      <div><span class="ba-label">Cross-site (site B contact.html)</span><iframe id="form-if-cross" title="cross-site form" style="width:100%;height:250px;border:1px solid var(--line);border-radius:8px"></iframe></div>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section class="form-card" id="f-search">
+    <h2>14. Single-field forms: search and newsletter</h2>
+    <form id="form-search" name="search" role="search" class="row" style="display:flex">
+      <input type="search" name="q" placeholder="Search products…" aria-label="Search" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:6px">
+      <button type="submit" class="primary">Search</button>
+    </form>
+    <ul id="search-results" class="muted"></ul>
+    <form id="form-newsletter" name="newsletter" class="row" style="display:flex;margin-top:12px">
+      <input type="email" name="email" required placeholder="Email for our newsletter" aria-label="Newsletter email" style="flex:1;padding:8px;border:1px solid var(--line);border-radius:6px">
+      <button type="submit">Subscribe</button>
+    </form>
+    <div class="form-result" id="newsletter-result"></div>
+  </section>
+
+  <!-- 15 -->
+  <section class="form-card" id="f-outside">
+    <h2>15. Fields outside the form (<code>form=</code> attribute) and two forms side by side</h2>
+    <div class="ba-grid">
+      <form id="form-outside" name="outside"><b>Form "outside"</b><label class="field">Inside field <input type="text" name="inside"></label></form>
+      <div><b>Not in the form, but linked to it</b>
+        <label class="field">Linked field <input type="text" name="linked" form="form-outside"></label>
+        <button type="submit" form="form-outside" class="primary">Submit form "outside" from here</button>
+      </div>
+      <form id="form-twin" name="twin"><b>Form "twin"</b><label class="field">Twin field <input type="text" name="twin_field"></label><button type="submit">Submit twin</button></form>
+    </div>
+    <div class="form-result" id="outside-result"></div>
+  </section>
+
+  <!-- 16 -->
+  <section class="form-card" id="f-survey">
+    <h2>16. Survey (NPS, matrix, ranking)</h2>
+    <form id="form-survey" name="survey">
+      <div class="field"><span>How likely are you to recommend us? (0–10)</span>
+        <div class="row" id="nps">
+          <label><input type="radio" name="nps" value="0">0</label><label><input type="radio" name="nps" value="1">1</label><label><input type="radio" name="nps" value="2">2</label><label><input type="radio" name="nps" value="3">3</label><label><input type="radio" name="nps" value="4">4</label><label><input type="radio" name="nps" value="5">5</label><label><input type="radio" name="nps" value="6">6</label><label><input type="radio" name="nps" value="7">7</label><label><input type="radio" name="nps" value="8">8</label><label><input type="radio" name="nps" value="9">9</label><label><input type="radio" name="nps" value="10">10</label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Poor</th><th>OK</th><th>Good</th><th>Great</th></tr></thead>
+          <tbody>
+            <tr><td>Speed</td><td><input type="radio" name="m_speed" value="1" aria-label="Speed poor"></td><td><input type="radio" name="m_speed" value="2" aria-label="Speed OK"></td><td><input type="radio" name="m_speed" value="3" aria-label="Speed good"></td><td><input type="radio" name="m_speed" value="4" aria-label="Speed great"></td></tr>
+            <tr><td>Design</td><td><input type="radio" name="m_design" value="1" aria-label="Design poor"></td><td><input type="radio" name="m_design" value="2" aria-label="Design OK"></td><td><input type="radio" name="m_design" value="3" aria-label="Design good"></td><td><input type="radio" name="m_design" value="4" aria-label="Design great"></td></tr>
+            <tr><td>Support</td><td><input type="radio" name="m_support" value="1" aria-label="Support poor"></td><td><input type="radio" name="m_support" value="2" aria-label="Support OK"></td><td><input type="radio" name="m_support" value="3" aria-label="Support good"></td><td><input type="radio" name="m_support" value="4" aria-label="Support great"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <label class="field">Satisfaction <input type="range" name="satisfaction" min="0" max="100" value="50"></label>
+      <label class="field">Why? <textarea name="why" rows="2"></textarea></label>
+      <div class="row"><button type="submit" class="primary">Send survey</button></div>
+    </form>
+    <div class="form-result" id="survey-result"></div>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>

@@ -10,6 +10,12 @@
   var P = window.TEST_PARAMS, S = window.SITE, SITES = window.SITES;
   var page = location.pathname.split('/').pop() || 'index.html';
 
+  // Pages with `only: '<site id>'` in config.js exist on every deployment but are
+  // linked and enabled only on that site (e.g. the behaviour-analytics pages on site A).
+  var pages = window.PAGES.filter(function (p) { return !p.only || p.only === S.id; });
+  var onlySite = document.body && document.body.getAttribute('data-only-site');
+  window.PAGE_DISABLED = !!onlySite && onlySite !== S.id;
+
   // ---------- frame info ----------
   var depth = 0, w = window;
   while (w !== w.parent) { depth++; w = w.parent; }
@@ -93,7 +99,7 @@
       '<div class="bar">' +
         '<a class="logo" href="index.html"><span class="dot"></span>' + esc(S.name) + '</a>' +
         '<span class="badge">Site ' + S.id.toUpperCase() + '</span>' +
-        '<nav class="main-nav">' + window.PAGES.map(function (p) {
+        '<nav class="main-nav">' + pages.map(function (p) {
           return '<a href="' + p.file + '"' + (p.file === page ? ' class="active"' : '') + '>' + p.label + '</a>';
         }).join('') + '</nav>' +
       '</div>' +
@@ -135,7 +141,7 @@
   function renderFooter() {
     var f = document.getElementById('site-footer');
     if (!f) return;
-    f.innerHTML = '<div>' + window.PAGES.map(function (p) {
+    f.innerHTML = '<div>' + pages.map(function (p) {
       return '<a href="' + p.file + '">' + p.label + '</a>';
     }).join(' · ') + '</div>' +
     '<div class="muted">' + esc(S.name) + ' · test site ' + S.id.toUpperCase() + ' for SmartCode third-party tracking</div>';
@@ -170,6 +176,31 @@
     });
   }
 
+  // A GET form drops the query string of its action, so add the test params as hidden inputs.
+  window.addTestParams = function (f) {
+    f.querySelectorAll('input.tp-hidden').forEach(function (i) { i.remove(); });
+    Object.keys(P.raw).forEach(function (k) {
+      var i = document.createElement('input');
+      i.type = 'hidden'; i.name = k; i.value = P.raw[k]; i.className = 'tp-hidden';
+      f.appendChild(i);
+    });
+  };
+
+  // ---------- site-only pages and blocks ----------
+  function applySiteOnly() {
+    document.querySelectorAll('body [data-only-site]').forEach(function (el) {
+      if (el.getAttribute('data-only-site') !== S.id) el.remove();
+    });
+    if (!window.PAGE_DISABLED) return;
+    var main = document.querySelector('main');
+    if (main) {
+      main.innerHTML = '<div class="site-only-note"><h1>Only on site ' + esc(onlySite.toUpperCase()) + '</h1>' +
+        '<p>This page is enabled only on <b>' + esc(SITES[onlySite].name) + '</b> (site ' + esc(onlySite.toUpperCase()) + ').</p>' +
+        '<p><a class="btn btn-primary" href="' + esc(window.siteUrl(onlySite, page)) + '">Open it on site ' + esc(onlySite.toUpperCase()) + '</a> ' +
+        '<a class="btn" href="index.html">Home</a></p></div>';
+    }
+  }
+
   // ---------- generic cross-site form (GET submit) ----------
   function wireCrossSiteForm() {
     var f = document.getElementById('xsite-form');
@@ -177,19 +208,14 @@
     f.site.innerHTML = Object.keys(SITES).map(function (k) {
       return '<option value="' + k + '">' + esc(SITES[k].name) + '</option>';
     }).join('');
-    f.page.innerHTML = window.PAGES.map(function (p) {
+    f.page.innerHTML = window.PAGES.filter(function (p) { return !p.only; }).map(function (p) {
       return '<option value="' + p.file + '">' + p.label + '</option>';
     }).join('');
     f.addEventListener('submit', function () {
       // A GET form drops the action's query string, so send the params as hidden inputs.
       f.action = window.siteBase(f.site.value) + f.page.value;
       f.target = f.where.value;
-      f.querySelectorAll('input.tp-hidden').forEach(function (i) { i.remove(); });
-      Object.keys(P.raw).forEach(function (k) {
-        var i = document.createElement('input');
-        i.type = 'hidden'; i.name = k; i.value = P.raw[k]; i.className = 'tp-hidden';
-        f.appendChild(i);
-      });
+      window.addTestParams(f);
       tpLog('form GET -> ' + f.action + ' (' + f.target + ')');
     });
   }
@@ -281,6 +307,7 @@
   }
 
   function init() {
+    applySiteOnly();
     renderHeader();
     renderFooter();
     renderCrossSite();

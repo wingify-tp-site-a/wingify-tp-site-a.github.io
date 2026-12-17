@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Read accountId / env from the URL (must come before the SmartCode) -->
+<script src="assets/params.js"></script>
+<!-- ============ Start Wingify SmartCode: writes the edge.wingify.net tag for accountId + env (assets/smartcode.js) ============ -->
+<script id="smartcode-loader" type="text/javascript" src="assets/smartcode.js"></script>
+<!-- ============ End Wingify SmartCode ============ -->
+<script src="assets/config.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/ba.css">
+<script src="assets/common.js" defer></script>
+<script src="assets/multipage.js" defer></script>
+<title>Multi-page form</title>
+</head>
+<body data-only-site="a">
+<header id="site-header"></header>
+
+<main>
+  <p><a href="forms.html#f-multipage">← All forms</a></p>
+  <h1>Multi-page form: <span id="mp-title"></span></h1>
+  <p class="muted">Each step is its own page load. Submitting a step sends a native GET request to the next step;
+    answers so far are kept in sessionStorage and shown below.</p>
+
+  <section class="form-card">
+    <div class="steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+    <form id="mp-step-1" name="multipage-step-1" action="form-multipage.html" method="get" hidden>
+      <input type="hidden" name="step" value="2">
+      <label class="field">Full name <input type="text" name="name" required autocomplete="name"></label>
+      <label class="field">Email <input type="email" name="email" required autocomplete="email"></label>
+      <label class="field">Mobile <input type="tel" name="mobile" pattern="[0-9+ ]{8,15}" autocomplete="tel"></label>
+      <div class="row"><button type="submit" class="primary">Continue to step 2 →</button></div>
+    </form>
+
+    <form id="mp-step-2" name="multipage-step-2" action="form-multipage.html" method="get" hidden>
+      <input type="hidden" name="step" value="3">
+      <label class="field">Job title <input type="text" name="job_title" required></label>
+      <label class="field">Company size
+        <select name="company_size" required><option value="">Choose…</option><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select>
+      </label>
+      <fieldset><legend>Industry</legend>
+        <label><input type="radio" name="industry" value="ecommerce" required> E-commerce</label>
+        <label><input type="radio" name="industry" value="saas"> SaaS</label>
+        <label><input type="radio" name="industry" value="media"> Media</label>
+        <label><input type="radio" name="industry" value="other"> Other</label>
+      </fieldset>
+      <div class="row"><a class="btn" href="form-multipage.html?step=1">← Back</a><button type="submit" class="primary">Continue to step 3 →</button></div>
+    </form>
+
+    <form id="mp-step-3" name="multipage-step-3" action="form-multipage.html" method="get" hidden>
+      <input type="hidden" name="step" value="done">
+      <label class="field">What do you want to achieve? <textarea name="goal" rows="3" required></textarea></label>
+      <label class="field">Monthly budget <input type="range" name="budget" min="0" max="10000" step="500" value="2000" id="mp-budget"><output id="mp-budget-out">$2000</output></label>
+      <label class="c-check"><input type="checkbox" name="consent" value="yes" required> I agree to be contacted</label>
+      <div class="row"><a class="btn" href="form-multipage.html?step=2">← Back</a><button type="submit" class="primary">Finish</button></div>
+    </form>
+
+    <div id="mp-done" hidden>
+      <h2 style="margin-top:0">✓ Thank you</h2>
+      <p>The multi-page form is complete. This is what was collected across the three pages:</p>
+      <pre class="ba-out" id="mp-summary"></pre>
+      <div class="row"><a class="btn btn-primary" href="form-multipage.html?step=1" id="mp-restart">Start again</a><a class="btn" href="forms.html">All forms</a></div>
+    </div>
+  </section>
+
+  <h2>Answers so far (sessionStorage)</h2>
+  <pre class="ba-out" id="mp-saved"></pre>
+</main>
+
+<footer id="site-footer"></footer>
+</body>
+</html>
